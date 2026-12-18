@@ -1,0 +1,97 @@
+{
+    "$schema": "http://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+        "factoryName": {
+            "type": "string",
+            "metadata": "Nombre de instancia de Data Factory",
+            "defaultValue": "adf-ucb-transporte-us-12461690"
+        },
+        "LS_AzureSql_Formula1_password": {
+            "type": "secureString",
+            "metadata": "Cadena protegida para \"password\"de \"LS_AzureSql_Formula1\""
+        },
+        "LS_Storage_Formula1_connectionString": {
+            "type": "secureString",
+            "metadata": "Cadena protegida para \"connectionString\"de \"LS_Storage_Formula1\""
+        },
+        "LS_AzureSql_Formula1_properties_typeProperties_server": {
+            "type": "string",
+            "defaultValue": "sql-ucb-server-hospital-12461690.database.windows.net"
+        },
+        "LS_AzureSql_Formula1_properties_typeProperties_database": {
+            "type": "string",
+            "defaultValue": "free-sql-db-7397753"
+        },
+        "LS_AzureSql_Formula1_properties_typeProperties_userName": {
+            "type": "string",
+            "defaultValue": "franklin"
+        },
+        "containerUri": {
+            "type": "string",
+            "metadata": "URI de la cuenta de almacenamiento que contiene las plantillas de ARM vinculadas."
+        },
+        "containerSasToken": {
+            "type": "string",
+            "metadata": "Token de SAS para la cuenta de almacenamiento que contiene las plantillas de ARM vinculadas"
+        }
+    },
+    "variables": {
+        "factoryId": "[concat('Microsoft.DataFactory/factories/', parameters('factoryName'))]"
+    },
+    "resources": [
+        {
+            "name": "adf-ucb-transporte-us-12461690_ArmTemplate_0",
+            "type": "Microsoft.Resources/deployments",
+            "apiVersion": "2024-03-01",
+            "properties": {
+                "mode": "incremental",
+                "templateLink": {
+                    "uri": "[concat(parameters('containerUri'), '/ArmTemplate_0.json', parameters('containerSasToken'))]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "factoryName": {
+                        "value": "[parameters('factoryName')]"
+                    },
+                    "LS_AzureSql_Formula1_password": {
+                        "value": "[parameters('LS_AzureSql_Formula1_password')]"
+                    },
+                    "LS_Storage_Formula1_connectionString": {
+                        "value": "[parameters('LS_Storage_Formula1_connectionString')]"
+                    },
+                    "LS_AzureSql_Formula1_properties_typeProperties_server": {
+                        "value": "[parameters('LS_AzureSql_Formula1_properties_typeProperties_server')]"
+                    },
+                    "LS_AzureSql_Formula1_properties_typeProperties_database": {
+                        "value": "[parameters('LS_AzureSql_Formula1_properties_typeProperties_database')]"
+                    },
+                    "LS_AzureSql_Formula1_properties_typeProperties_userName": {
+                        "value": "[parameters('LS_AzureSql_Formula1_properties_typeProperties_userName')]"
+                    }
+                }
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "adf-ucb-transporte-us-12461690_ArmTemplate_1",
+            "type": "Microsoft.Resources/deployments",
+            "apiVersion": "2024-03-01",
+            "properties": {
+                "mode": "incremental",
+                "templateLink": {
+                    "uri": "[concat(parameters('containerUri'), '/ArmTemplate_1.json', parameters('containerSasToken'))]",
+                    "contentVersion": "1.0.0.0"
+                },
+                "parameters": {
+                    "factoryName": {
+                        "value": "[parameters('factoryName')]"
+                    }
+                }
+            },
+            "dependsOn": [
+                "[resourceId('Microsoft.Resources/deployments', 'adf-ucb-transporte-us-12461690_ArmTemplate_0')]"
+            ]
+        }
+    ]
+}

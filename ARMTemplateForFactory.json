@@ -1,0 +1,2968 @@
+{
+    "$schema": "http://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+        "factoryName": {
+            "type": "string",
+            "metadata": "Nombre de instancia de Data Factory",
+            "defaultValue": "adf-ucb-transporte-us-12461690"
+        },
+        "LS_AzureSql_Formula1_password": {
+            "type": "secureString",
+            "metadata": "Cadena protegida para \"password\"de \"LS_AzureSql_Formula1\""
+        },
+        "LS_Storage_Formula1_connectionString": {
+            "type": "secureString",
+            "metadata": "Cadena protegida para \"connectionString\"de \"LS_Storage_Formula1\""
+        },
+        "LS_AzureSql_Formula1_properties_typeProperties_server": {
+            "type": "string",
+            "defaultValue": "sql-ucb-server-hospital-12461690.database.windows.net"
+        },
+        "LS_AzureSql_Formula1_properties_typeProperties_database": {
+            "type": "string",
+            "defaultValue": "free-sql-db-7397753"
+        },
+        "LS_AzureSql_Formula1_properties_typeProperties_userName": {
+            "type": "string",
+            "defaultValue": "franklin"
+        }
+    },
+    "variables": {
+        "factoryId": "[concat('Microsoft.DataFactory/factories/', parameters('factoryName'))]"
+    },
+    "resources": [
+        {
+            "name": "[concat(parameters('factoryName'), '/df_silver_drivers')]",
+            "type": "Microsoft.DataFactory/factories/dataflows",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "type": "MappingDataFlow",
+                "typeProperties": {
+                    "sources": [
+                        {
+                            "dataset": {
+                                "referenceName": "DS_Bronze_Drivers",
+                                "type": "DatasetReference"
+                            },
+                            "name": "SourceDrivers"
+                        }
+                    ],
+                    "sinks": [
+                        {
+                            "dataset": {
+                                "referenceName": "DS_Silver_Drivers",
+                                "type": "DatasetReference"
+                            },
+                            "name": "sink1"
+                        }
+                    ],
+                    "transformations": [
+                        {
+                            "name": "derivedColumn1"
+                        }
+                    ],
+                    "scriptLines": [
+                        "source(output(",
+                        "          driverId as string,",
+                        "          driverRef as string,",
+                        "          number as string,",
+                        "          code as string,",
+                        "          forename as string,",
+                        "          surname as string,",
+                        "          dob as string,",
+                        "          nationality as string,",
+                        "          url as string",
+                        "     ),",
+                        "     allowSchemaDrift: true,",
+                        "     validateSchema: false,",
+                        "     isolationLevel: 'READ_UNCOMMITTED',",
+                        "     format: 'table') ~> SourceDrivers",
+                        "SourceDrivers derive(columna1 = concat(trim(forename), ' ', trim(surname))) ~> derivedColumn1",
+                        "derivedColumn1 sink(allowSchemaDrift: true,",
+                        "     validateSchema: false,",
+                        "     input(",
+                        "          driverId as string,",
+                        "          driverRef as string,",
+                        "          number as string,",
+                        "          code as string,",
+                        "          forename as string,",
+                        "          surname as string,",
+                        "          dob as string,",
+                        "          nationality as string,",
+                        "          url as string,",
+                        "          columna1 as string",
+                        "     ),",
+                        "     deletable:false,",
+                        "     insertable:true,",
+                        "     updateable:false,",
+                        "     upsertable:false,",
+                        "     recreate:true,",
+                        "     format: 'table',",
+                        "     skipDuplicateMapInputs: true,",
+                        "     skipDuplicateMapOutputs: true,",
+                        "     errorHandlingOption: 'stopOnFirstError') ~> sink1"
+                    ]
+                }
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/datasets/DS_Bronze_Drivers')]",
+                "[concat(variables('factoryId'), '/datasets/DS_Silver_Drivers')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/df_silver_circuits')]",
+            "type": "Microsoft.DataFactory/factories/dataflows",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "type": "MappingDataFlow",
+                "typeProperties": {
+                    "sources": [
+                        {
+                            "dataset": {
+                                "referenceName": "DS_Bronze_Circuits",
+                                "type": "DatasetReference"
+                            },
+                            "name": "SourceCircuits"
+                        }
+                    ],
+                    "sinks": [
+                        {
+                            "dataset": {
+                                "referenceName": "DS_Silver_Circuits",
+                                "type": "DatasetReference"
+                            },
+                            "name": "sink1"
+                        }
+                    ],
+                    "transformations": [
+                        {
+                            "name": "derivedColumn1"
+                        }
+                    ],
+                    "scriptLines": [
+                        "source(output(",
+                        "          circuitId as string,",
+                        "          circuitRef as string,",
+                        "          name as string,",
+                        "          location as string,",
+                        "          country as string,",
+                        "          lat as string,",
+                        "          lng as string,",
+                        "          alt as string,",
+                        "          url as string",
+                        "     ),",
+                        "     allowSchemaDrift: true,",
+                        "     validateSchema: false,",
+                        "     isolationLevel: 'READ_UNCOMMITTED',",
+                        "     format: 'table') ~> SourceCircuits",
+                        "SourceCircuits derive(alt_int = toInteger(alt),",
+                        "          lat_num = toDouble(lat),",
+                        "          lng_num = toDouble(lng),",
+                        "          name = trim(name)) ~> derivedColumn1",
+                        "derivedColumn1 sink(allowSchemaDrift: true,",
+                        "     validateSchema: false,",
+                        "     input(",
+                        "          circuitId as string,",
+                        "          circuitRef as string,",
+                        "          name as string,",
+                        "          location as string,",
+                        "          country as string,",
+                        "          lat as string,",
+                        "          lng as string,",
+                        "          alt as string,",
+                        "          url as string,",
+                        "          alt_int as integer,",
+                        "          lat_num as double,",
+                        "          lng_num as double",
+                        "     ),",
+                        "     deletable:false,",
+                        "     insertable:true,",
+                        "     updateable:false,",
+                        "     upsertable:false,",
+                        "     recreate:true,",
+                        "     format: 'table',",
+                        "     skipDuplicateMapInputs: true,",
+                        "     skipDuplicateMapOutputs: true,",
+                        "     errorHandlingOption: 'stopOnFirstError') ~> sink1"
+                    ]
+                }
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/datasets/DS_Bronze_Circuits')]",
+                "[concat(variables('factoryId'), '/datasets/DS_Silver_Circuits')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/df_silver_constructors')]",
+            "type": "Microsoft.DataFactory/factories/dataflows",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "type": "MappingDataFlow",
+                "typeProperties": {
+                    "sources": [
+                        {
+                            "dataset": {
+                                "referenceName": "DS_Bronze_Constructors",
+                                "type": "DatasetReference"
+                            },
+                            "name": "SourceConstructors"
+                        }
+                    ],
+                    "sinks": [
+                        {
+                            "dataset": {
+                                "referenceName": "DS_Silver_Constructors",
+                                "type": "DatasetReference"
+                            },
+                            "name": "sink1"
+                        }
+                    ],
+                    "transformations": [
+                        {
+                            "name": "derivedColumn1"
+                        }
+                    ],
+                    "scriptLines": [
+                        "source(output(",
+                        "          constructorId as string,",
+                        "          constructorRef as string,",
+                        "          name as string,",
+                        "          nationality as string,",
+                        "          url as string",
+                        "     ),",
+                        "     allowSchemaDrift: true,",
+                        "     validateSchema: false,",
+                        "     isolationLevel: 'READ_UNCOMMITTED',",
+                        "     format: 'table') ~> SourceConstructors",
+                        "SourceConstructors derive(nationality = iif(nationality == '\\\\N', toString(null()), trim(nationality)),",
+                        "          name = trim(name)) ~> derivedColumn1",
+                        "derivedColumn1 sink(allowSchemaDrift: true,",
+                        "     validateSchema: false,",
+                        "     input(",
+                        "          constructorId as string,",
+                        "          constructorRef as string,",
+                        "          name as string,",
+                        "          nationality as string,",
+                        "          url as string",
+                        "     ),",
+                        "     deletable:false,",
+                        "     insertable:true,",
+                        "     updateable:false,",
+                        "     upsertable:false,",
+                        "     recreate:true,",
+                        "     format: 'table',",
+                        "     skipDuplicateMapInputs: true,",
+                        "     skipDuplicateMapOutputs: true,",
+                        "     errorHandlingOption: 'stopOnFirstError') ~> sink1"
+                    ]
+                }
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/datasets/DS_Bronze_Constructors')]",
+                "[concat(variables('factoryId'), '/datasets/DS_Silver_Constructors')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/df_silver_pit_stops')]",
+            "type": "Microsoft.DataFactory/factories/dataflows",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "type": "MappingDataFlow",
+                "typeProperties": {
+                    "sources": [
+                        {
+                            "dataset": {
+                                "referenceName": "DS_Bronze_PitStops",
+                                "type": "DatasetReference"
+                            },
+                            "name": "SourcePitStops"
+                        }
+                    ],
+                    "sinks": [
+                        {
+                            "dataset": {
+                                "referenceName": "DS_Silver_PitStops",
+                                "type": "DatasetReference"
+                            },
+                            "name": "sink1"
+                        }
+                    ],
+                    "transformations": [
+                        {
+                            "name": "derivedColumn1"
+                        }
+                    ],
+                    "scriptLines": [
+                        "source(output(",
+                        "          raceId as string,",
+                        "          driverId as string,",
+                        "          stop as string,",
+                        "          lap as string,",
+                        "          time as string,",
+                        "          duration as string,",
+                        "          milliseconds as string",
+                        "     ),",
+                        "     allowSchemaDrift: true,",
+                        "     validateSchema: false,",
+                        "     isolationLevel: 'READ_UNCOMMITTED',",
+                        "     format: 'table') ~> SourcePitStops",
+                        "SourcePitStops derive(race_id = toInteger(raceId),",
+                        "          driver_id = toInteger(driverId),",
+                        "          stop_num = toInteger(stop),",
+                        "          lap_num = toInteger(lap),",
+                        "          milliseconds_int = toInteger(milliseconds)) ~> derivedColumn1",
+                        "derivedColumn1 sink(allowSchemaDrift: true,",
+                        "     validateSchema: false,",
+                        "     input(",
+                        "          raceId as string,",
+                        "          driverId as string,",
+                        "          stop as string,",
+                        "          lap as string,",
+                        "          time as string,",
+                        "          duration as string,",
+                        "          milliseconds as string,",
+                        "          race_id as integer,",
+                        "          driver_id as integer,",
+                        "          stop_num as integer,",
+                        "          lap_num as integer,",
+                        "          milliseconds_int as integer",
+                        "     ),",
+                        "     deletable:false,",
+                        "     insertable:true,",
+                        "     updateable:false,",
+                        "     upsertable:false,",
+                        "     recreate:true,",
+                        "     format: 'table',",
+                        "     skipDuplicateMapInputs: true,",
+                        "     skipDuplicateMapOutputs: true,",
+                        "     errorHandlingOption: 'stopOnFirstError') ~> sink1"
+                    ]
+                }
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/datasets/DS_Bronze_PitStops')]",
+                "[concat(variables('factoryId'), '/datasets/DS_Silver_PitStops')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/df_silver_results')]",
+            "type": "Microsoft.DataFactory/factories/dataflows",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "type": "MappingDataFlow",
+                "typeProperties": {
+                    "sources": [
+                        {
+                            "dataset": {
+                                "referenceName": "DS_Bronze_Results",
+                                "type": "DatasetReference"
+                            },
+                            "name": "SourceResults"
+                        }
+                    ],
+                    "sinks": [
+                        {
+                            "dataset": {
+                                "referenceName": "DS_Silver_Results",
+                                "type": "DatasetReference"
+                            },
+                            "name": "sink1"
+                        }
+                    ],
+                    "transformations": [
+                        {
+                            "name": "derivedColumn1"
+                        }
+                    ],
+                    "scriptLines": [
+                        "source(output(",
+                        "          resultId as string,",
+                        "          raceId as string,",
+                        "          driverId as string,",
+                        "          constructorId as string,",
+                        "          number as string,",
+                        "          grid as string,",
+                        "          position as string,",
+                        "          positionText as string,",
+                        "          positionOrder as string,",
+                        "          points as string,",
+                        "          laps as string,",
+                        "          time as string,",
+                        "          milliseconds as string,",
+                        "          fastestLap as string,",
+                        "          rank as string,",
+                        "          fastestLapTime as string,",
+                        "          fastestLapSpeed as string,",
+                        "          statusId as string",
+                        "     ),",
+                        "     allowSchemaDrift: true,",
+                        "     validateSchema: false,",
+                        "     isolationLevel: 'READ_UNCOMMITTED',",
+                        "     format: 'table') ~> SourceResults",
+                        "SourceResults derive(result_id = toInteger(resultId),",
+                        "          number_int = toInteger(number),",
+                        "          position_int = toInteger(position),",
+                        "          points_num = toDouble(points),",
+                        "          milliseconds_int = toInteger(milliseconds),",
+                        "          fastest_lap_int = toInteger(fastestLap),",
+                        "          rank_int = toInteger(rank),",
+                        "          fastest_lap_speed = toDouble(fastestLapSpeed),",
+                        "          finish_time = iif(time == '\\\\N', toString(null()), time),",
+                        "          fastest_lap_time = iif(fastestLapTime == '\\\\N', toString(null()), fastestLapTime)) ~> derivedColumn1",
+                        "derivedColumn1 sink(allowSchemaDrift: true,",
+                        "     validateSchema: false,",
+                        "     input(",
+                        "          resultId as string,",
+                        "          raceId as string,",
+                        "          driverId as string,",
+                        "          constructorId as string,",
+                        "          number as string,",
+                        "          grid as string,",
+                        "          position as string,",
+                        "          positionText as string,",
+                        "          positionOrder as string,",
+                        "          points as string,",
+                        "          laps as string,",
+                        "          time as string,",
+                        "          milliseconds as string,",
+                        "          fastestLap as string,",
+                        "          rank as string,",
+                        "          fastestLapTime as string,",
+                        "          fastestLapSpeed as string,",
+                        "          statusId as string,",
+                        "          result_id as integer,",
+                        "          number_int as integer,",
+                        "          position_int as integer,",
+                        "          points_num as double,",
+                        "          milliseconds_int as integer,",
+                        "          fastest_lap_int as integer,",
+                        "          rank_int as integer,",
+                        "          fastest_lap_speed as double,",
+                        "          finish_time as string,",
+                        "          fastest_lap_time as string",
+                        "     ),",
+                        "     deletable:false,",
+                        "     insertable:true,",
+                        "     updateable:false,",
+                        "     upsertable:false,",
+                        "     recreate:true,",
+                        "     format: 'table',",
+                        "     skipDuplicateMapInputs: true,",
+                        "     skipDuplicateMapOutputs: true,",
+                        "     errorHandlingOption: 'stopOnFirstError') ~> sink1"
+                    ]
+                }
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/datasets/DS_Bronze_Results')]",
+                "[concat(variables('factoryId'), '/datasets/DS_Silver_Results')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/df_silver_races')]",
+            "type": "Microsoft.DataFactory/factories/dataflows",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "type": "MappingDataFlow",
+                "typeProperties": {
+                    "sources": [
+                        {
+                            "dataset": {
+                                "referenceName": "DS_Bronze_Races",
+                                "type": "DatasetReference"
+                            },
+                            "name": "SourceRaces"
+                        }
+                    ],
+                    "sinks": [
+                        {
+                            "dataset": {
+                                "referenceName": "DS_Silver_Races",
+                                "type": "DatasetReference"
+                            },
+                            "name": "sink1"
+                        }
+                    ],
+                    "transformations": [
+                        {
+                            "name": "derivedColumn1"
+                        }
+                    ],
+                    "scriptLines": [
+                        "source(output(",
+                        "          raceId as string,",
+                        "          year as string,",
+                        "          round as string,",
+                        "          circuitId as string,",
+                        "          name as string,",
+                        "          date as string,",
+                        "          time as string,",
+                        "          url as string,",
+                        "          fp1_date as string,",
+                        "          fp1_time as string,",
+                        "          fp2_date as string,",
+                        "          fp2_time as string,",
+                        "          fp3_date as string,",
+                        "          fp3_time as string,",
+                        "          quali_date as string,",
+                        "          quali_time as string,",
+                        "          sprint_date as string,",
+                        "          sprint_time as string",
+                        "     ),",
+                        "     allowSchemaDrift: true,",
+                        "     validateSchema: false,",
+                        "     isolationLevel: 'READ_UNCOMMITTED',",
+                        "     format: 'table') ~> SourceRaces",
+                        "SourceRaces derive(race_id = toInteger(raceId),",
+                        "          year_int = toInteger(year),",
+                        "          round_int = toInteger(round),",
+                        "          race_date = toDate(date, 'yyyy-MM-dd'),",
+                        "          race_time = iif(time == '\\\\N', toString(null()), time)) ~> derivedColumn1",
+                        "derivedColumn1 sink(allowSchemaDrift: true,",
+                        "     validateSchema: false,",
+                        "     deletable:false,",
+                        "     insertable:true,",
+                        "     updateable:false,",
+                        "     upsertable:false,",
+                        "     recreate:true,",
+                        "     format: 'table',",
+                        "     skipDuplicateMapInputs: true,",
+                        "     skipDuplicateMapOutputs: true,",
+                        "     errorHandlingOption: 'stopOnFirstError') ~> sink1"
+                    ]
+                }
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/datasets/DS_Bronze_Races')]",
+                "[concat(variables('factoryId'), '/datasets/DS_Silver_Races')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/df_silver_status')]",
+            "type": "Microsoft.DataFactory/factories/dataflows",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "type": "MappingDataFlow",
+                "typeProperties": {
+                    "sources": [
+                        {
+                            "dataset": {
+                                "referenceName": "DS_Bronze_Status",
+                                "type": "DatasetReference"
+                            },
+                            "name": "SourceStatus"
+                        }
+                    ],
+                    "sinks": [
+                        {
+                            "dataset": {
+                                "referenceName": "DS_Silver_Status",
+                                "type": "DatasetReference"
+                            },
+                            "name": "sink1"
+                        }
+                    ],
+                    "transformations": [
+                        {
+                            "name": "derivedColumn1"
+                        }
+                    ],
+                    "scriptLines": [
+                        "source(output(",
+                        "          statusId as string,",
+                        "          status as string",
+                        "     ),",
+                        "     allowSchemaDrift: true,",
+                        "     validateSchema: false,",
+                        "     isolationLevel: 'READ_UNCOMMITTED',",
+                        "     format: 'table') ~> SourceStatus",
+                        "SourceStatus derive(status_id = toInteger(statusId),",
+                        "          status = trim(status)) ~> derivedColumn1",
+                        "derivedColumn1 sink(allowSchemaDrift: true,",
+                        "     validateSchema: false,",
+                        "     input(",
+                        "          statusId as string,",
+                        "          status as string,",
+                        "          status_id as integer",
+                        "     ),",
+                        "     deletable:false,",
+                        "     insertable:true,",
+                        "     updateable:false,",
+                        "     upsertable:false,",
+                        "     recreate:true,",
+                        "     format: 'table',",
+                        "     skipDuplicateMapInputs: true,",
+                        "     skipDuplicateMapOutputs: true,",
+                        "     errorHandlingOption: 'stopOnFirstError') ~> sink1"
+                    ]
+                }
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/datasets/DS_Bronze_Status')]",
+                "[concat(variables('factoryId'), '/datasets/DS_Silver_Status')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/df_gold_resultados_pilotos')]",
+            "type": "Microsoft.DataFactory/factories/dataflows",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "type": "MappingDataFlow",
+                "typeProperties": {
+                    "sources": [
+                        {
+                            "dataset": {
+                                "referenceName": "DS_Silver_Results",
+                                "type": "DatasetReference"
+                            },
+                            "name": "source1"
+                        },
+                        {
+                            "dataset": {
+                                "referenceName": "DS_Silver_Drivers",
+                                "type": "DatasetReference"
+                            },
+                            "name": "source2"
+                        }
+                    ],
+                    "sinks": [
+                        {
+                            "dataset": {
+                                "referenceName": "DS_Gold_ResultadosPilotos",
+                                "type": "DatasetReference"
+                            },
+                            "name": "sink1"
+                        }
+                    ],
+                    "transformations": [
+                        {
+                            "name": "join1"
+                        },
+                        {
+                            "name": "aggregate1"
+                        }
+                    ],
+                    "scriptLines": [
+                        "source(output(",
+                        "          resultId as string,",
+                        "          raceId as string,",
+                        "          driverId as string,",
+                        "          constructorId as string,",
+                        "          number as string,",
+                        "          grid as string,",
+                        "          position as string,",
+                        "          positionText as string,",
+                        "          positionOrder as string,",
+                        "          points as string,",
+                        "          laps as string,",
+                        "          time as string,",
+                        "          milliseconds as string,",
+                        "          fastestLap as string,",
+                        "          rank as string,",
+                        "          fastestLapTime as string,",
+                        "          fastestLapSpeed as string,",
+                        "          statusId as string,",
+                        "          result_id as integer,",
+                        "          number_int as integer,",
+                        "          position_int as integer,",
+                        "          points_num as double,",
+                        "          milliseconds_int as integer,",
+                        "          fastest_lap_int as integer,",
+                        "          rank_int as integer,",
+                        "          fastest_lap_speed as double,",
+                        "          finish_time as string,",
+                        "          fastest_lap_time as string",
+                        "     ),",
+                        "     allowSchemaDrift: true,",
+                        "     validateSchema: false,",
+                        "     isolationLevel: 'READ_UNCOMMITTED',",
+                        "     format: 'table') ~> source1",
+                        "source(output(",
+                        "          driverId as string,",
+                        "          driverRef as string,",
+                        "          number as string,",
+                        "          code as string,",
+                        "          forename as string,",
+                        "          surname as string,",
+                        "          dob as string,",
+                        "          nationality as string,",
+                        "          url as string,",
+                        "          columna1 as string",
+                        "     ),",
+                        "     allowSchemaDrift: true,",
+                        "     validateSchema: false,",
+                        "     isolationLevel: 'READ_UNCOMMITTED',",
+                        "     format: 'table') ~> source2",
+                        "source1, source2 join(source1@driverId == source2@driverId,",
+                        "     joinType:'inner',",
+                        "     matchType:'exact',",
+                        "     ignoreSpaces: false,",
+                        "     broadcast: 'auto')~> join1",
+                        "join1 aggregate(groupBy(source2@driverId,",
+                        "          forename,",
+                        "          surname),",
+                        "     puntos_totales = sum(toDouble(points_num)),",
+                        "          total_carreras = count(result_id)) ~> aggregate1",
+                        "aggregate1 sink(allowSchemaDrift: true,",
+                        "     validateSchema: false,",
+                        "     deletable:false,",
+                        "     insertable:true,",
+                        "     updateable:false,",
+                        "     upsertable:false,",
+                        "     recreate:true,",
+                        "     format: 'table',",
+                        "     skipDuplicateMapInputs: true,",
+                        "     skipDuplicateMapOutputs: true,",
+                        "     errorHandlingOption: 'stopOnFirstError') ~> sink1"
+                    ]
+                }
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/datasets/DS_Silver_Results')]",
+                "[concat(variables('factoryId'), '/datasets/DS_Silver_Drivers')]",
+                "[concat(variables('factoryId'), '/datasets/DS_Gold_ResultadosPilotos')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/df_gold_constructores')]",
+            "type": "Microsoft.DataFactory/factories/dataflows",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "type": "MappingDataFlow",
+                "typeProperties": {
+                    "sources": [
+                        {
+                            "dataset": {
+                                "referenceName": "DS_Silver_Results",
+                                "type": "DatasetReference"
+                            },
+                            "name": "source1"
+                        },
+                        {
+                            "dataset": {
+                                "referenceName": "DS_Silver_Constructors",
+                                "type": "DatasetReference"
+                            },
+                            "name": "source2"
+                        }
+                    ],
+                    "sinks": [
+                        {
+                            "dataset": {
+                                "referenceName": "DS_Gold_Constructores",
+                                "type": "DatasetReference"
+                            },
+                            "name": "sink1"
+                        }
+                    ],
+                    "transformations": [
+                        {
+                            "name": "join1"
+                        },
+                        {
+                            "name": "aggregate1"
+                        }
+                    ],
+                    "scriptLines": [
+                        "source(output(",
+                        "          resultId as string,",
+                        "          raceId as string,",
+                        "          driverId as string,",
+                        "          constructorId as string,",
+                        "          number as string,",
+                        "          grid as string,",
+                        "          position as string,",
+                        "          positionText as string,",
+                        "          positionOrder as string,",
+                        "          points as string,",
+                        "          laps as string,",
+                        "          time as string,",
+                        "          milliseconds as string,",
+                        "          fastestLap as string,",
+                        "          rank as string,",
+                        "          fastestLapTime as string,",
+                        "          fastestLapSpeed as string,",
+                        "          statusId as string,",
+                        "          result_id as integer,",
+                        "          number_int as integer,",
+                        "          position_int as integer,",
+                        "          points_num as double,",
+                        "          milliseconds_int as integer,",
+                        "          fastest_lap_int as integer,",
+                        "          rank_int as integer,",
+                        "          fastest_lap_speed as double,",
+                        "          finish_time as string,",
+                        "          fastest_lap_time as string",
+                        "     ),",
+                        "     allowSchemaDrift: true,",
+                        "     validateSchema: false,",
+                        "     isolationLevel: 'READ_UNCOMMITTED',",
+                        "     format: 'table') ~> source1",
+                        "source(output(",
+                        "          constructorId as string,",
+                        "          constructorRef as string,",
+                        "          name as string,",
+                        "          nationality as string,",
+                        "          url as string",
+                        "     ),",
+                        "     allowSchemaDrift: true,",
+                        "     validateSchema: false,",
+                        "     isolationLevel: 'READ_UNCOMMITTED',",
+                        "     format: 'table') ~> source2",
+                        "source1, source2 join(source1@constructorId == source2@constructorId,",
+                        "     joinType:'inner',",
+                        "     matchType:'exact',",
+                        "     ignoreSpaces: false,",
+                        "     broadcast: 'auto')~> join1",
+                        "join1 aggregate(groupBy(source1@constructorId,",
+                        "          name),",
+                        "     puntos_totales = sum(toDouble(points_num)),",
+                        "          total_carreras = count(result_id)) ~> aggregate1",
+                        "aggregate1 sink(allowSchemaDrift: true,",
+                        "     validateSchema: false,",
+                        "     deletable:false,",
+                        "     insertable:true,",
+                        "     updateable:false,",
+                        "     upsertable:false,",
+                        "     recreate:true,",
+                        "     format: 'table',",
+                        "     skipDuplicateMapInputs: true,",
+                        "     skipDuplicateMapOutputs: true,",
+                        "     errorHandlingOption: 'stopOnFirstError') ~> sink1"
+                    ]
+                }
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/datasets/DS_Silver_Results')]",
+                "[concat(variables('factoryId'), '/datasets/DS_Silver_Constructors')]",
+                "[concat(variables('factoryId'), '/datasets/DS_Gold_Constructores')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/pipeline_bronze')]",
+            "type": "Microsoft.DataFactory/factories/pipelines",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "activities": [
+                    {
+                        "name": "Copy_circuits",
+                        "type": "Copy",
+                        "dependsOn": [],
+                        "policy": {
+                            "timeout": "0.12:00:00",
+                            "retry": 0,
+                            "retryIntervalInSeconds": 30,
+                            "secureOutput": false,
+                            "secureInput": false
+                        },
+                        "userProperties": [],
+                        "typeProperties": {
+                            "source": {
+                                "type": "DelimitedTextSource",
+                                "storeSettings": {
+                                    "type": "AzureBlobStorageReadSettings",
+                                    "recursive": true,
+                                    "enablePartitionDiscovery": false
+                                },
+                                "formatSettings": {
+                                    "type": "DelimitedTextReadSettings"
+                                }
+                            },
+                            "sink": {
+                                "type": "AzureSqlSink",
+                                "writeBehavior": "insert",
+                                "sqlWriterUseTableLock": false,
+                                "tableOption": "autoCreate",
+                                "disableMetricsCollection": false
+                            },
+                            "enableStaging": false,
+                            "translator": {
+                                "type": "TabularTranslator",
+                                "typeConversion": true,
+                                "typeConversionSettings": {
+                                    "allowDataTruncation": true,
+                                    "treatBooleanAsNumber": false
+                                }
+                            }
+                        },
+                        "inputs": [
+                            {
+                                "referenceName": "DS_Raw_Circuits",
+                                "type": "DatasetReference",
+                                "parameters": {}
+                            }
+                        ],
+                        "outputs": [
+                            {
+                                "referenceName": "DS_Bronze_Circuits",
+                                "type": "DatasetReference",
+                                "parameters": {}
+                            }
+                        ]
+                    },
+                    {
+                        "name": "Copy_constructors",
+                        "type": "Copy",
+                        "dependsOn": [],
+                        "policy": {
+                            "timeout": "0.12:00:00",
+                            "retry": 0,
+                            "retryIntervalInSeconds": 30,
+                            "secureOutput": false,
+                            "secureInput": false
+                        },
+                        "userProperties": [],
+                        "typeProperties": {
+                            "source": {
+                                "type": "DelimitedTextSource",
+                                "storeSettings": {
+                                    "type": "AzureBlobStorageReadSettings",
+                                    "recursive": true,
+                                    "enablePartitionDiscovery": false
+                                },
+                                "formatSettings": {
+                                    "type": "DelimitedTextReadSettings"
+                                }
+                            },
+                            "sink": {
+                                "type": "AzureSqlSink",
+                                "writeBehavior": "insert",
+                                "sqlWriterUseTableLock": false,
+                                "tableOption": "autoCreate",
+                                "disableMetricsCollection": false
+                            },
+                            "enableStaging": false,
+                            "translator": {
+                                "type": "TabularTranslator",
+                                "typeConversion": true,
+                                "typeConversionSettings": {
+                                    "allowDataTruncation": true,
+                                    "treatBooleanAsNumber": false
+                                }
+                            }
+                        },
+                        "inputs": [
+                            {
+                                "referenceName": "DS_Raw_Constructors",
+                                "type": "DatasetReference",
+                                "parameters": {}
+                            }
+                        ],
+                        "outputs": [
+                            {
+                                "referenceName": "DS_Bronze_Constructors",
+                                "type": "DatasetReference",
+                                "parameters": {}
+                            }
+                        ]
+                    },
+                    {
+                        "name": "Copy_drivers",
+                        "type": "Copy",
+                        "dependsOn": [],
+                        "policy": {
+                            "timeout": "0.12:00:00",
+                            "retry": 0,
+                            "retryIntervalInSeconds": 30,
+                            "secureOutput": false,
+                            "secureInput": false
+                        },
+                        "userProperties": [],
+                        "typeProperties": {
+                            "source": {
+                                "type": "DelimitedTextSource",
+                                "storeSettings": {
+                                    "type": "AzureBlobStorageReadSettings",
+                                    "recursive": true,
+                                    "enablePartitionDiscovery": false
+                                },
+                                "formatSettings": {
+                                    "type": "DelimitedTextReadSettings"
+                                }
+                            },
+                            "sink": {
+                                "type": "AzureSqlSink",
+                                "writeBehavior": "insert",
+                                "sqlWriterUseTableLock": false,
+                                "tableOption": "autoCreate",
+                                "disableMetricsCollection": false
+                            },
+                            "enableStaging": false,
+                            "translator": {
+                                "type": "TabularTranslator",
+                                "typeConversion": true,
+                                "typeConversionSettings": {
+                                    "allowDataTruncation": true,
+                                    "treatBooleanAsNumber": false
+                                }
+                            }
+                        },
+                        "inputs": [
+                            {
+                                "referenceName": "DS_Raw_Drivers",
+                                "type": "DatasetReference",
+                                "parameters": {}
+                            }
+                        ],
+                        "outputs": [
+                            {
+                                "referenceName": "DS_Bronze_Drivers",
+                                "type": "DatasetReference",
+                                "parameters": {}
+                            }
+                        ]
+                    },
+                    {
+                        "name": "Copy_pit_stops",
+                        "type": "Copy",
+                        "dependsOn": [],
+                        "policy": {
+                            "timeout": "0.12:00:00",
+                            "retry": 0,
+                            "retryIntervalInSeconds": 30,
+                            "secureOutput": false,
+                            "secureInput": false
+                        },
+                        "userProperties": [],
+                        "typeProperties": {
+                            "source": {
+                                "type": "DelimitedTextSource",
+                                "storeSettings": {
+                                    "type": "AzureBlobStorageReadSettings",
+                                    "recursive": true,
+                                    "enablePartitionDiscovery": false
+                                },
+                                "formatSettings": {
+                                    "type": "DelimitedTextReadSettings"
+                                }
+                            },
+                            "sink": {
+                                "type": "AzureSqlSink",
+                                "writeBehavior": "insert",
+                                "sqlWriterUseTableLock": false,
+                                "tableOption": "autoCreate",
+                                "disableMetricsCollection": false
+                            },
+                            "enableStaging": false,
+                            "translator": {
+                                "type": "TabularTranslator",
+                                "typeConversion": true,
+                                "typeConversionSettings": {
+                                    "allowDataTruncation": true,
+                                    "treatBooleanAsNumber": false
+                                }
+                            }
+                        },
+                        "inputs": [
+                            {
+                                "referenceName": "DS_Raw_PitStops",
+                                "type": "DatasetReference",
+                                "parameters": {}
+                            }
+                        ],
+                        "outputs": [
+                            {
+                                "referenceName": "DS_Bronze_PitStops",
+                                "type": "DatasetReference",
+                                "parameters": {}
+                            }
+                        ]
+                    },
+                    {
+                        "name": "Copy_races",
+                        "type": "Copy",
+                        "dependsOn": [],
+                        "policy": {
+                            "timeout": "0.12:00:00",
+                            "retry": 0,
+                            "retryIntervalInSeconds": 30,
+                            "secureOutput": false,
+                            "secureInput": false
+                        },
+                        "userProperties": [],
+                        "typeProperties": {
+                            "source": {
+                                "type": "DelimitedTextSource",
+                                "storeSettings": {
+                                    "type": "AzureBlobStorageReadSettings",
+                                    "recursive": true,
+                                    "enablePartitionDiscovery": false
+                                },
+                                "formatSettings": {
+                                    "type": "DelimitedTextReadSettings"
+                                }
+                            },
+                            "sink": {
+                                "type": "AzureSqlSink",
+                                "writeBehavior": "insert",
+                                "sqlWriterUseTableLock": false,
+                                "tableOption": "autoCreate",
+                                "disableMetricsCollection": false
+                            },
+                            "enableStaging": false,
+                            "translator": {
+                                "type": "TabularTranslator",
+                                "typeConversion": true,
+                                "typeConversionSettings": {
+                                    "allowDataTruncation": true,
+                                    "treatBooleanAsNumber": false
+                                }
+                            }
+                        },
+                        "inputs": [
+                            {
+                                "referenceName": "DS_Raw_Races",
+                                "type": "DatasetReference",
+                                "parameters": {}
+                            }
+                        ],
+                        "outputs": [
+                            {
+                                "referenceName": "DS_Bronze_Races",
+                                "type": "DatasetReference",
+                                "parameters": {}
+                            }
+                        ]
+                    },
+                    {
+                        "name": "Copy_results",
+                        "type": "Copy",
+                        "dependsOn": [],
+                        "policy": {
+                            "timeout": "0.12:00:00",
+                            "retry": 0,
+                            "retryIntervalInSeconds": 30,
+                            "secureOutput": false,
+                            "secureInput": false
+                        },
+                        "userProperties": [],
+                        "typeProperties": {
+                            "source": {
+                                "type": "DelimitedTextSource",
+                                "storeSettings": {
+                                    "type": "AzureBlobStorageReadSettings",
+                                    "recursive": true,
+                                    "enablePartitionDiscovery": false
+                                },
+                                "formatSettings": {
+                                    "type": "DelimitedTextReadSettings"
+                                }
+                            },
+                            "sink": {
+                                "type": "AzureSqlSink",
+                                "writeBehavior": "insert",
+                                "sqlWriterUseTableLock": false,
+                                "tableOption": "autoCreate",
+                                "disableMetricsCollection": false
+                            },
+                            "enableStaging": false,
+                            "translator": {
+                                "type": "TabularTranslator",
+                                "typeConversion": true,
+                                "typeConversionSettings": {
+                                    "allowDataTruncation": true,
+                                    "treatBooleanAsNumber": false
+                                }
+                            }
+                        },
+                        "inputs": [
+                            {
+                                "referenceName": "DS_Raw_Results",
+                                "type": "DatasetReference",
+                                "parameters": {}
+                            }
+                        ],
+                        "outputs": [
+                            {
+                                "referenceName": "DS_Bronze_Results",
+                                "type": "DatasetReference",
+                                "parameters": {}
+                            }
+                        ]
+                    },
+                    {
+                        "name": "Copy_status",
+                        "type": "Copy",
+                        "dependsOn": [],
+                        "policy": {
+                            "timeout": "0.12:00:00",
+                            "retry": 0,
+                            "retryIntervalInSeconds": 30,
+                            "secureOutput": false,
+                            "secureInput": false
+                        },
+                        "userProperties": [],
+                        "typeProperties": {
+                            "source": {
+                                "type": "DelimitedTextSource",
+                                "storeSettings": {
+                                    "type": "AzureBlobStorageReadSettings",
+                                    "recursive": true,
+                                    "enablePartitionDiscovery": false
+                                },
+                                "formatSettings": {
+                                    "type": "DelimitedTextReadSettings"
+                                }
+                            },
+                            "sink": {
+                                "type": "AzureSqlSink",
+                                "writeBehavior": "insert",
+                                "sqlWriterUseTableLock": false,
+                                "tableOption": "autoCreate",
+                                "disableMetricsCollection": false
+                            },
+                            "enableStaging": false,
+                            "translator": {
+                                "type": "TabularTranslator",
+                                "typeConversion": true,
+                                "typeConversionSettings": {
+                                    "allowDataTruncation": true,
+                                    "treatBooleanAsNumber": false
+                                }
+                            }
+                        },
+                        "inputs": [
+                            {
+                                "referenceName": "DS_Raw_Status",
+                                "type": "DatasetReference",
+                                "parameters": {}
+                            }
+                        ],
+                        "outputs": [
+                            {
+                                "referenceName": "DS_Bronze_Status",
+                                "type": "DatasetReference",
+                                "parameters": {}
+                            }
+                        ]
+                    }
+                ],
+                "policy": {
+                    "elapsedTimeMetric": {}
+                },
+                "annotations": [],
+                "lastPublishTime": "2026-12-17T15:06:55Z"
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/datasets/DS_Raw_Circuits')]",
+                "[concat(variables('factoryId'), '/datasets/DS_Bronze_Circuits')]",
+                "[concat(variables('factoryId'), '/datasets/DS_Raw_Constructors')]",
+                "[concat(variables('factoryId'), '/datasets/DS_Bronze_Constructors')]",
+                "[concat(variables('factoryId'), '/datasets/DS_Raw_Drivers')]",
+                "[concat(variables('factoryId'), '/datasets/DS_Bronze_Drivers')]",
+                "[concat(variables('factoryId'), '/datasets/DS_Raw_PitStops')]",
+                "[concat(variables('factoryId'), '/datasets/DS_Bronze_PitStops')]",
+                "[concat(variables('factoryId'), '/datasets/DS_Raw_Races')]",
+                "[concat(variables('factoryId'), '/datasets/DS_Bronze_Races')]",
+                "[concat(variables('factoryId'), '/datasets/DS_Raw_Results')]",
+                "[concat(variables('factoryId'), '/datasets/DS_Bronze_Results')]",
+                "[concat(variables('factoryId'), '/datasets/DS_Raw_Status')]",
+                "[concat(variables('factoryId'), '/datasets/DS_Bronze_Status')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/pipeline_silver')]",
+            "type": "Microsoft.DataFactory/factories/pipelines",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "activities": [
+                    {
+                        "name": "Data_Silver_Circuits",
+                        "type": "ExecuteDataFlow",
+                        "dependsOn": [],
+                        "policy": {
+                            "timeout": "0.12:00:00",
+                            "retry": 0,
+                            "retryIntervalInSeconds": 30,
+                            "secureOutput": false,
+                            "secureInput": false
+                        },
+                        "userProperties": [],
+                        "typeProperties": {
+                            "dataflow": {
+                                "referenceName": "df_silver_circuits",
+                                "type": "DataFlowReference",
+                                "parameters": {},
+                                "datasetParameters": {
+                                    "SourceCircuits": {},
+                                    "sink1": {}
+                                }
+                            },
+                            "staging": {},
+                            "compute": {
+                                "coreCount": 8,
+                                "computeType": "General"
+                            },
+                            "traceLevel": "Fine"
+                        }
+                    },
+                    {
+                        "name": "Data_Silver_Drivers",
+                        "type": "ExecuteDataFlow",
+                        "dependsOn": [],
+                        "policy": {
+                            "timeout": "0.12:00:00",
+                            "retry": 0,
+                            "retryIntervalInSeconds": 30,
+                            "secureOutput": false,
+                            "secureInput": false
+                        },
+                        "userProperties": [],
+                        "typeProperties": {
+                            "dataflow": {
+                                "referenceName": "df_silver_drivers",
+                                "type": "DataFlowReference",
+                                "parameters": {},
+                                "datasetParameters": {
+                                    "SourceDrivers": {},
+                                    "sink1": {}
+                                }
+                            },
+                            "staging": {},
+                            "compute": {
+                                "coreCount": 8,
+                                "computeType": "General"
+                            },
+                            "traceLevel": "Fine"
+                        }
+                    },
+                    {
+                        "name": "Data_Silver_constructors",
+                        "type": "ExecuteDataFlow",
+                        "dependsOn": [],
+                        "policy": {
+                            "timeout": "0.12:00:00",
+                            "retry": 0,
+                            "retryIntervalInSeconds": 30,
+                            "secureOutput": false,
+                            "secureInput": false
+                        },
+                        "userProperties": [],
+                        "typeProperties": {
+                            "dataflow": {
+                                "referenceName": "df_silver_constructors",
+                                "type": "DataFlowReference",
+                                "parameters": {},
+                                "datasetParameters": {
+                                    "SourceConstructors": {},
+                                    "sink1": {}
+                                }
+                            },
+                            "staging": {},
+                            "compute": {
+                                "coreCount": 8,
+                                "computeType": "General"
+                            },
+                            "traceLevel": "Fine"
+                        }
+                    },
+                    {
+                        "name": "Data_Silver_stops",
+                        "type": "ExecuteDataFlow",
+                        "dependsOn": [],
+                        "policy": {
+                            "timeout": "0.12:00:00",
+                            "retry": 0,
+                            "retryIntervalInSeconds": 30,
+                            "secureOutput": false,
+                            "secureInput": false
+                        },
+                        "userProperties": [],
+                        "typeProperties": {
+                            "dataflow": {
+                                "referenceName": "df_silver_pit_stops",
+                                "type": "DataFlowReference",
+                                "parameters": {},
+                                "datasetParameters": {
+                                    "SourcePitStops": {},
+                                    "sink1": {}
+                                }
+                            },
+                            "staging": {},
+                            "compute": {
+                                "coreCount": 8,
+                                "computeType": "General"
+                            },
+                            "traceLevel": "Fine"
+                        }
+                    },
+                    {
+                        "name": "Data_Silver_races",
+                        "type": "ExecuteDataFlow",
+                        "dependsOn": [],
+                        "policy": {
+                            "timeout": "0.12:00:00",
+                            "retry": 0,
+                            "retryIntervalInSeconds": 30,
+                            "secureOutput": false,
+                            "secureInput": false
+                        },
+                        "userProperties": [],
+                        "typeProperties": {
+                            "dataflow": {
+                                "referenceName": "df_silver_pit_stops",
+                                "type": "DataFlowReference",
+                                "parameters": {},
+                                "datasetParameters": {
+                                    "SourcePitStops": {},
+                                    "sink1": {}
+                                }
+                            },
+                            "staging": {},
+                            "compute": {
+                                "coreCount": 8,
+                                "computeType": "General"
+                            },
+                            "traceLevel": "Fine"
+                        }
+                    },
+                    {
+                        "name": "Data_Silver_results",
+                        "type": "ExecuteDataFlow",
+                        "dependsOn": [],
+                        "policy": {
+                            "timeout": "0.12:00:00",
+                            "retry": 0,
+                            "retryIntervalInSeconds": 30,
+                            "secureOutput": false,
+                            "secureInput": false
+                        },
+                        "userProperties": [],
+                        "typeProperties": {
+                            "dataflow": {
+                                "referenceName": "df_silver_results",
+                                "type": "DataFlowReference",
+                                "parameters": {},
+                                "datasetParameters": {
+                                    "SourceResults": {},
+                                    "sink1": {}
+                                }
+                            },
+                            "staging": {},
+                            "compute": {
+                                "coreCount": 8,
+                                "computeType": "General"
+                            },
+                            "traceLevel": "Fine"
+                        }
+                    },
+                    {
+                        "name": "Data_Silver_status",
+                        "type": "ExecuteDataFlow",
+                        "dependsOn": [],
+                        "policy": {
+                            "timeout": "0.12:00:00",
+                            "retry": 0,
+                            "retryIntervalInSeconds": 30,
+                            "secureOutput": false,
+                            "secureInput": false
+                        },
+                        "userProperties": [],
+                        "typeProperties": {
+                            "dataflow": {
+                                "referenceName": "df_silver_status",
+                                "type": "DataFlowReference",
+                                "parameters": {},
+                                "datasetParameters": {
+                                    "SourceStatus": {},
+                                    "sink1": {}
+                                }
+                            },
+                            "staging": {},
+                            "compute": {
+                                "coreCount": 8,
+                                "computeType": "General"
+                            },
+                            "traceLevel": "Fine"
+                        }
+                    }
+                ],
+                "policy": {
+                    "elapsedTimeMetric": {}
+                },
+                "annotations": [],
+                "lastPublishTime": "2026-12-17T15:17:35Z"
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/dataflows/df_silver_circuits')]",
+                "[concat(variables('factoryId'), '/dataflows/df_silver_drivers')]",
+                "[concat(variables('factoryId'), '/dataflows/df_silver_constructors')]",
+                "[concat(variables('factoryId'), '/dataflows/df_silver_pit_stops')]",
+                "[concat(variables('factoryId'), '/dataflows/df_silver_results')]",
+                "[concat(variables('factoryId'), '/dataflows/df_silver_status')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/pipeline_Gold')]",
+            "type": "Microsoft.DataFactory/factories/pipelines",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "activities": [
+                    {
+                        "name": "df_gold_resultados_pilotos",
+                        "type": "ExecuteDataFlow",
+                        "dependsOn": [],
+                        "policy": {
+                            "timeout": "0.12:00:00",
+                            "retry": 0,
+                            "retryIntervalInSeconds": 30,
+                            "secureOutput": false,
+                            "secureInput": false
+                        },
+                        "userProperties": [],
+                        "typeProperties": {
+                            "dataflow": {
+                                "referenceName": "df_gold_resultados_pilotos",
+                                "type": "DataFlowReference",
+                                "parameters": {},
+                                "datasetParameters": {
+                                    "source1": {},
+                                    "source2": {},
+                                    "sink1": {}
+                                }
+                            },
+                            "staging": {},
+                            "compute": {
+                                "coreCount": 8,
+                                "computeType": "General"
+                            },
+                            "traceLevel": "Fine"
+                        }
+                    },
+                    {
+                        "name": "df_gold_constructores",
+                        "type": "ExecuteDataFlow",
+                        "dependsOn": [],
+                        "policy": {
+                            "timeout": "0.12:00:00",
+                            "retry": 0,
+                            "retryIntervalInSeconds": 30,
+                            "secureOutput": false,
+                            "secureInput": false
+                        },
+                        "userProperties": [],
+                        "typeProperties": {
+                            "dataflow": {
+                                "referenceName": "df_gold_constructores",
+                                "type": "DataFlowReference",
+                                "parameters": {},
+                                "datasetParameters": {
+                                    "source1": {},
+                                    "source2": {},
+                                    "sink1": {}
+                                }
+                            },
+                            "staging": {},
+                            "compute": {
+                                "coreCount": 8,
+                                "computeType": "General"
+                            },
+                            "traceLevel": "Fine"
+                        }
+                    }
+                ],
+                "policy": {
+                    "elapsedTimeMetric": {}
+                },
+                "annotations": [],
+                "lastPublishTime": "2026-12-17T19:12:07Z"
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/dataflows/df_gold_resultados_pilotos')]",
+                "[concat(variables('factoryId'), '/dataflows/df_gold_constructores')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/LS_AzureSql_Formula1')]",
+            "type": "Microsoft.DataFactory/factories/linkedServices",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "annotations": [],
+                "type": "AzureSqlDatabase",
+                "typeProperties": {
+                    "server": "[parameters('LS_AzureSql_Formula1_properties_typeProperties_server')]",
+                    "database": "[parameters('LS_AzureSql_Formula1_properties_typeProperties_database')]",
+                    "encrypt": "mandatory",
+                    "trustServerCertificate": false,
+                    "authenticationType": "SQL",
+                    "userName": "[parameters('LS_AzureSql_Formula1_properties_typeProperties_userName')]",
+                    "password": {
+                        "type": "SecureString",
+                        "value": "[parameters('LS_AzureSql_Formula1_password')]"
+                    }
+                }
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/LS_Storage_Formula1')]",
+            "type": "Microsoft.DataFactory/factories/linkedServices",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "annotations": [],
+                "type": "AzureBlobStorage",
+                "typeProperties": {
+                    "connectionString": "[parameters('LS_Storage_Formula1_connectionString')]"
+                }
+            },
+            "dependsOn": []
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_Raw_Circuits')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_Storage_Formula1",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "DelimitedText",
+                "typeProperties": {
+                    "location": {
+                        "type": "AzureBlobStorageLocation",
+                        "fileName": "circuits.csv",
+                        "container": "raw"
+                    },
+                    "columnDelimiter": ",",
+                    "escapeChar": "\\",
+                    "firstRowAsHeader": true,
+                    "quoteChar": "\""
+                },
+                "schema": [
+                    {
+                        "name": "circuitId",
+                        "type": "String"
+                    },
+                    {
+                        "name": "circuitRef",
+                        "type": "String"
+                    },
+                    {
+                        "name": "name",
+                        "type": "String"
+                    },
+                    {
+                        "name": "location",
+                        "type": "String"
+                    },
+                    {
+                        "name": "country",
+                        "type": "String"
+                    },
+                    {
+                        "name": "lat",
+                        "type": "String"
+                    },
+                    {
+                        "name": "lng",
+                        "type": "String"
+                    },
+                    {
+                        "name": "alt",
+                        "type": "String"
+                    },
+                    {
+                        "name": "url",
+                        "type": "String"
+                    }
+                ]
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/LS_Storage_Formula1')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_Bronze_Circuits')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_AzureSql_Formula1",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "AzureSqlTable",
+                "schema": [
+                    {
+                        "name": "circuitId",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "circuitRef",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "name",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "location",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "country",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "lat",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "lng",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "alt",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "url",
+                        "type": "nvarchar"
+                    }
+                ],
+                "typeProperties": {
+                    "schema": "bronze",
+                    "table": "circuits"
+                }
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/LS_AzureSql_Formula1')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_Bronze_Constructors')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_AzureSql_Formula1",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "AzureSqlTable",
+                "schema": [
+                    {
+                        "name": "constructorId",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "constructorRef",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "name",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "nationality",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "url",
+                        "type": "nvarchar"
+                    }
+                ],
+                "typeProperties": {
+                    "schema": "bronze",
+                    "table": "constructors"
+                }
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/LS_AzureSql_Formula1')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_Raw_Constructors')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_Storage_Formula1",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "DelimitedText",
+                "typeProperties": {
+                    "location": {
+                        "type": "AzureBlobStorageLocation",
+                        "fileName": "constructors.csv",
+                        "container": "raw"
+                    },
+                    "columnDelimiter": ",",
+                    "escapeChar": "\\",
+                    "firstRowAsHeader": true,
+                    "quoteChar": "\""
+                },
+                "schema": [
+                    {
+                        "name": "constructorId",
+                        "type": "String"
+                    },
+                    {
+                        "name": "constructorRef",
+                        "type": "String"
+                    },
+                    {
+                        "name": "name",
+                        "type": "String"
+                    },
+                    {
+                        "name": "nationality",
+                        "type": "String"
+                    },
+                    {
+                        "name": "url",
+                        "type": "String"
+                    }
+                ]
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/LS_Storage_Formula1')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_Bronze_PitStops')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_AzureSql_Formula1",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "AzureSqlTable",
+                "schema": [
+                    {
+                        "name": "raceId",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "driverId",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "stop",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "lap",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "time",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "duration",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "milliseconds",
+                        "type": "nvarchar"
+                    }
+                ],
+                "typeProperties": {
+                    "schema": "bronze",
+                    "table": "pit_stops"
+                }
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/LS_AzureSql_Formula1')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_Raw_Drivers')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_Storage_Formula1",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "DelimitedText",
+                "typeProperties": {
+                    "location": {
+                        "type": "AzureBlobStorageLocation",
+                        "fileName": "drivers.csv",
+                        "container": "raw"
+                    },
+                    "columnDelimiter": ",",
+                    "escapeChar": "\\",
+                    "firstRowAsHeader": true,
+                    "quoteChar": "\""
+                },
+                "schema": []
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/LS_Storage_Formula1')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_Bronze_Drivers')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_AzureSql_Formula1",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "AzureSqlTable",
+                "schema": [
+                    {
+                        "name": "driverId",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "driverRef",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "number",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "code",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "forename",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "surname",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "dob",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "nationality",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "url",
+                        "type": "nvarchar"
+                    }
+                ],
+                "typeProperties": {
+                    "schema": "bronze",
+                    "table": "drivers"
+                }
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/LS_AzureSql_Formula1')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_Bronze_Status')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_AzureSql_Formula1",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "AzureSqlTable",
+                "schema": [
+                    {
+                        "name": "statusId",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "status",
+                        "type": "nvarchar"
+                    }
+                ],
+                "typeProperties": {
+                    "schema": "bronze",
+                    "table": "status"
+                }
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/LS_AzureSql_Formula1')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_Raw_Races')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_Storage_Formula1",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "DelimitedText",
+                "typeProperties": {
+                    "location": {
+                        "type": "AzureBlobStorageLocation",
+                        "fileName": "races.csv",
+                        "container": "raw"
+                    },
+                    "columnDelimiter": ",",
+                    "escapeChar": "\\",
+                    "firstRowAsHeader": true,
+                    "quoteChar": "\""
+                },
+                "schema": [
+                    {
+                        "name": "raceId",
+                        "type": "String"
+                    },
+                    {
+                        "name": "year",
+                        "type": "String"
+                    },
+                    {
+                        "name": "round",
+                        "type": "String"
+                    },
+                    {
+                        "name": "circuitId",
+                        "type": "String"
+                    },
+                    {
+                        "name": "name",
+                        "type": "String"
+                    },
+                    {
+                        "name": "date",
+                        "type": "String"
+                    },
+                    {
+                        "name": "time",
+                        "type": "String"
+                    },
+                    {
+                        "name": "url",
+                        "type": "String"
+                    },
+                    {
+                        "name": "fp1_date",
+                        "type": "String"
+                    },
+                    {
+                        "name": "fp1_time",
+                        "type": "String"
+                    },
+                    {
+                        "name": "fp2_date",
+                        "type": "String"
+                    },
+                    {
+                        "name": "fp2_time",
+                        "type": "String"
+                    },
+                    {
+                        "name": "fp3_date",
+                        "type": "String"
+                    },
+                    {
+                        "name": "fp3_time",
+                        "type": "String"
+                    },
+                    {
+                        "name": "quali_date",
+                        "type": "String"
+                    },
+                    {
+                        "name": "quali_time",
+                        "type": "String"
+                    },
+                    {
+                        "name": "sprint_date",
+                        "type": "String"
+                    },
+                    {
+                        "name": "sprint_time",
+                        "type": "String"
+                    }
+                ]
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/LS_Storage_Formula1')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_Raw_PitStops')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_Storage_Formula1",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "DelimitedText",
+                "typeProperties": {
+                    "location": {
+                        "type": "AzureBlobStorageLocation",
+                        "fileName": "pit_stops.csv",
+                        "container": "raw"
+                    },
+                    "columnDelimiter": ",",
+                    "escapeChar": "\\",
+                    "firstRowAsHeader": true,
+                    "quoteChar": "\""
+                },
+                "schema": [
+                    {
+                        "name": "raceId",
+                        "type": "String"
+                    },
+                    {
+                        "name": "driverId",
+                        "type": "String"
+                    },
+                    {
+                        "name": "stop",
+                        "type": "String"
+                    },
+                    {
+                        "name": "lap",
+                        "type": "String"
+                    },
+                    {
+                        "name": "time",
+                        "type": "String"
+                    },
+                    {
+                        "name": "duration",
+                        "type": "String"
+                    },
+                    {
+                        "name": "milliseconds",
+                        "type": "String"
+                    }
+                ]
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/LS_Storage_Formula1')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_Bronze_Races')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_AzureSql_Formula1",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "AzureSqlTable",
+                "schema": [
+                    {
+                        "name": "raceId",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "year",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "round",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "circuitId",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "name",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "date",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "time",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "url",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "fp1_date",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "fp1_time",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "fp2_date",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "fp2_time",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "fp3_date",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "fp3_time",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "quali_date",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "quali_time",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "sprint_date",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "sprint_time",
+                        "type": "nvarchar"
+                    }
+                ],
+                "typeProperties": {
+                    "schema": "bronze",
+                    "table": "races"
+                }
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/LS_AzureSql_Formula1')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_Raw_Results')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_Storage_Formula1",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "DelimitedText",
+                "typeProperties": {
+                    "location": {
+                        "type": "AzureBlobStorageLocation",
+                        "fileName": "results.csv",
+                        "container": "raw"
+                    },
+                    "columnDelimiter": ",",
+                    "escapeChar": "\\",
+                    "firstRowAsHeader": true,
+                    "quoteChar": "\""
+                },
+                "schema": [
+                    {
+                        "name": "resultId",
+                        "type": "String"
+                    },
+                    {
+                        "name": "raceId",
+                        "type": "String"
+                    },
+                    {
+                        "name": "driverId",
+                        "type": "String"
+                    },
+                    {
+                        "name": "constructorId",
+                        "type": "String"
+                    },
+                    {
+                        "name": "number",
+                        "type": "String"
+                    },
+                    {
+                        "name": "grid",
+                        "type": "String"
+                    },
+                    {
+                        "name": "position",
+                        "type": "String"
+                    },
+                    {
+                        "name": "positionText",
+                        "type": "String"
+                    },
+                    {
+                        "name": "positionOrder",
+                        "type": "String"
+                    },
+                    {
+                        "name": "points",
+                        "type": "String"
+                    },
+                    {
+                        "name": "laps",
+                        "type": "String"
+                    },
+                    {
+                        "name": "time",
+                        "type": "String"
+                    },
+                    {
+                        "name": "milliseconds",
+                        "type": "String"
+                    },
+                    {
+                        "name": "fastestLap",
+                        "type": "String"
+                    },
+                    {
+                        "name": "rank",
+                        "type": "String"
+                    },
+                    {
+                        "name": "fastestLapTime",
+                        "type": "String"
+                    },
+                    {
+                        "name": "fastestLapSpeed",
+                        "type": "String"
+                    },
+                    {
+                        "name": "statusId",
+                        "type": "String"
+                    }
+                ]
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/LS_Storage_Formula1')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_Raw_Status')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_Storage_Formula1",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "DelimitedText",
+                "typeProperties": {
+                    "location": {
+                        "type": "AzureBlobStorageLocation",
+                        "fileName": "status.csv",
+                        "container": "raw"
+                    },
+                    "columnDelimiter": ",",
+                    "escapeChar": "\\",
+                    "firstRowAsHeader": true,
+                    "quoteChar": "\""
+                },
+                "schema": [
+                    {
+                        "name": "statusId",
+                        "type": "String"
+                    },
+                    {
+                        "name": "status",
+                        "type": "String"
+                    }
+                ]
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/LS_Storage_Formula1')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_Bronze_Results')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_AzureSql_Formula1",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "AzureSqlTable",
+                "schema": [
+                    {
+                        "name": "resultId",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "raceId",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "driverId",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "constructorId",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "number",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "grid",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "position",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "positionText",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "positionOrder",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "points",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "laps",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "time",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "milliseconds",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "fastestLap",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "rank",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "fastestLapTime",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "fastestLapSpeed",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "statusId",
+                        "type": "nvarchar"
+                    }
+                ],
+                "typeProperties": {
+                    "schema": "bronze",
+                    "table": "results"
+                }
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/LS_AzureSql_Formula1')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_Silver_Drivers')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_AzureSql_Formula1",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "AzureSqlTable",
+                "schema": [
+                    {
+                        "name": "driverId",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "driverRef",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "number",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "code",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "forename",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "surname",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "dob",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "nationality",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "url",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "columna1",
+                        "type": "nvarchar"
+                    }
+                ],
+                "typeProperties": {
+                    "schema": "silver",
+                    "table": "drivers"
+                }
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/LS_AzureSql_Formula1')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_Silver_Circuits')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_AzureSql_Formula1",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "AzureSqlTable",
+                "schema": [
+                    {
+                        "name": "circuitId",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "circuitRef",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "name",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "location",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "country",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "lat",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "lng",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "alt",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "url",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "alt_int",
+                        "type": "int",
+                        "precision": 10
+                    },
+                    {
+                        "name": "lat_num",
+                        "type": "float",
+                        "precision": 15
+                    },
+                    {
+                        "name": "lng_num",
+                        "type": "float",
+                        "precision": 15
+                    }
+                ],
+                "typeProperties": {
+                    "schema": "silver",
+                    "table": "circuits"
+                }
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/LS_AzureSql_Formula1')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_Silver_Constructors')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_AzureSql_Formula1",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "AzureSqlTable",
+                "schema": [
+                    {
+                        "name": "constructorId",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "constructorRef",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "name",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "nationality",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "url",
+                        "type": "nvarchar"
+                    }
+                ],
+                "typeProperties": {
+                    "schema": "silver",
+                    "table": "constructors"
+                }
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/LS_AzureSql_Formula1')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_Silver_PitStops')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_AzureSql_Formula1",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "AzureSqlTable",
+                "schema": [
+                    {
+                        "name": "raceId",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "driverId",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "stop",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "lap",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "time",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "duration",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "milliseconds",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "race_id",
+                        "type": "int",
+                        "precision": 10
+                    },
+                    {
+                        "name": "driver_id",
+                        "type": "int",
+                        "precision": 10
+                    },
+                    {
+                        "name": "stop_num",
+                        "type": "int",
+                        "precision": 10
+                    },
+                    {
+                        "name": "lap_num",
+                        "type": "int",
+                        "precision": 10
+                    },
+                    {
+                        "name": "milliseconds_int",
+                        "type": "int",
+                        "precision": 10
+                    }
+                ],
+                "typeProperties": {
+                    "schema": "silver",
+                    "table": "pit_stops"
+                }
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/LS_AzureSql_Formula1')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_Silver_Results')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_AzureSql_Formula1",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "AzureSqlTable",
+                "schema": [
+                    {
+                        "name": "resultId",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "raceId",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "driverId",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "constructorId",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "number",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "grid",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "position",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "positionText",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "positionOrder",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "points",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "laps",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "time",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "milliseconds",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "fastestLap",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "rank",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "fastestLapTime",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "fastestLapSpeed",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "statusId",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "result_id",
+                        "type": "int",
+                        "precision": 10
+                    },
+                    {
+                        "name": "number_int",
+                        "type": "int",
+                        "precision": 10
+                    },
+                    {
+                        "name": "position_int",
+                        "type": "int",
+                        "precision": 10
+                    },
+                    {
+                        "name": "points_num",
+                        "type": "float",
+                        "precision": 15
+                    },
+                    {
+                        "name": "milliseconds_int",
+                        "type": "int",
+                        "precision": 10
+                    },
+                    {
+                        "name": "fastest_lap_int",
+                        "type": "int",
+                        "precision": 10
+                    },
+                    {
+                        "name": "rank_int",
+                        "type": "int",
+                        "precision": 10
+                    },
+                    {
+                        "name": "fastest_lap_speed",
+                        "type": "float",
+                        "precision": 15
+                    },
+                    {
+                        "name": "finish_time",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "fastest_lap_time",
+                        "type": "nvarchar"
+                    }
+                ],
+                "typeProperties": {
+                    "schema": "silver",
+                    "table": "results"
+                }
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/LS_AzureSql_Formula1')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_Silver_Races')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_AzureSql_Formula1",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "AzureSqlTable",
+                "schema": [],
+                "typeProperties": {
+                    "schema": "silver",
+                    "table": "races"
+                }
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/LS_AzureSql_Formula1')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_Silver_Status')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_AzureSql_Formula1",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "AzureSqlTable",
+                "schema": [
+                    {
+                        "name": "statusId",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "status",
+                        "type": "nvarchar"
+                    },
+                    {
+                        "name": "status_id",
+                        "type": "int",
+                        "precision": 10
+                    }
+                ],
+                "typeProperties": {
+                    "schema": "silver",
+                    "table": "status"
+                }
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/LS_AzureSql_Formula1')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_Gold_ResultadosPilotos')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_AzureSql_Formula1",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "AzureSqlTable",
+                "schema": [],
+                "typeProperties": {
+                    "schema": "gold",
+                    "table": "resultados_pilotos"
+                }
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/LS_AzureSql_Formula1')]"
+            ]
+        },
+        {
+            "name": "[concat(parameters('factoryName'), '/DS_Gold_Constructores')]",
+            "type": "Microsoft.DataFactory/factories/datasets",
+            "apiVersion": "2018-06-01",
+            "properties": {
+                "linkedServiceName": {
+                    "referenceName": "LS_AzureSql_Formula1",
+                    "type": "LinkedServiceReference"
+                },
+                "annotations": [],
+                "type": "AzureSqlTable",
+                "schema": [],
+                "typeProperties": {
+                    "schema": "gold",
+                    "table": "resultados_constructores"
+                }
+            },
+            "dependsOn": [
+                "[concat(variables('factoryId'), '/linkedServices/LS_AzureSql_Formula1')]"
+            ]
+        }
+    ]
+}
